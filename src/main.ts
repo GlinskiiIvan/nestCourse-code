@@ -1,0 +1,34 @@
+import { NestFactory } from '@nestjs/core';
+import { AppModule } from './app.module';
+import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import { ValidationPipe } from '@nestjs/common';
+import { AuthGuard } from './auth/auth.guard';
+
+async function bootstrap() {
+  const PORT = Number(process.env.PORT) || 5000;
+  const app = await NestFactory.create(AppModule);
+
+  const config = new DocumentBuilder()
+    .setTitle('Nest course')
+    .setDescription('The nestjs course API description')
+    .setVersion('1.0.0')
+    .addTag('Nest')
+    .addBearerAuth({
+          description: 'Введите JWT токен для авторизации',
+          name: 'Authorization',
+          bearerFormat: 'Bearer',
+          scheme: 'Bearer',
+          type: 'http',
+          in: 'Header'
+        },
+        'token',
+    )
+    .build();
+  const document = SwaggerModule.createDocument(app, config);
+  SwaggerModule.setup('/api/docs', app, document);
+
+  app.useGlobalPipes(new ValidationPipe());
+
+  await app.listen(PORT, () => console.log(`Server started on port = ${PORT}`));
+}
+bootstrap();
